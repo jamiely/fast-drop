@@ -27,11 +27,7 @@ It is a **build-time edition in the same repo**:
   - `Fast.Drop.Fever.0.1.0.exe`: the new pattern is `^Fast[ .-]Drop[ .-]Fever[ .-](?<version>…)\.exe$`.
   - Fever builds no NSIS installer and uploads no `latest*.yml`, so it can't overwrite the classic files. Its
     mac and Linux artifacts carry `Fever` in their names too.
-- On the cabinet:
-  - `electron-games.json` gets a `FastDropFever` entry at `C:\arcade\Fast Drop Fever\`.
-  - LaunchBox gets an Arcade entry with `--fullscreen`.
-  - JoyToKey gets a profile and hook mapping the main button to Space, copied from Fast Drop's.
-  - The backup collectors and `RESTORE.md` cover the new folder and profile.
+- For a fullscreen installation, point LaunchBox at the portable executable with `--fullscreen` and map the main controller button to Space. Keep installation paths, controller profiles, updater configuration, and backup procedures in private deployment documentation.
 
 ## Core loop (unchanged)
 

@@ -5,6 +5,12 @@ permissions:
 
 on:
   workflow_dispatch:
+    inputs:
+      release_approved:
+        description: Publish only after the public-release audit is approved
+        type: boolean
+        default: false
+        required: true
   pull_request:
     paths:
       - 'src/**'
@@ -51,7 +57,7 @@ jobs:
             buildScript: build:electron:mac
             artifactName: electron-macos-artifacts
             runSmoke: true
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             platform: linux
             buildScript: build:electron:linux
             artifactName: electron-linux-artifacts
@@ -129,8 +135,8 @@ jobs:
 
   publish-latest:
     needs: desktop-build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && inputs.release_approved == true && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Download Windows artifact

@@ -151,6 +151,10 @@ Playwright runs tests one at a time (`1` worker) locally and in CI; CI adds `1` 
 - Playwright serves classic on port 4173 and Fever on 4174. Existing smoke/portrait tests run only against classic; `fever.spec.ts` runs the Fever production build at 1050×1680. The sequential prebuild also checks classic bundle isolation.
 - Coverage excludes runtime-heavy orchestration/render/audio UI files (`Game.ts`, `SceneRoot.ts`, `scene/lighting.ts`, `ui/debugMenu.ts`, `systems/AudioSystem.ts`, `systems/OrbitSystem.ts`, `ui/hud.ts`, `entities/StatusDisplay.ts`, `entities/ArcadeShell.ts`, `stories/**`) and pure type-only modules from threshold accounting so the 90% gate targets deterministic unit-testable logic.
 
+## Privacy checks
+
+Run `node scripts/privacy-check.mjs` to check tracked HEAD source for private paths, machine identities, and agent scratch. CI also runs pinned Gitleaks against fetched history. Ignored local files are not audited by the privacy check.
+
 ## CI/CD
 
 - Quality workflow: `.github/workflows/quality.yml`
@@ -169,7 +173,7 @@ Electron desktop workflow behavior:
   - `build:electron:linux` (`AppImage` + `tar.gz`)
 - builds Fever in the same three jobs with `build:electron:{win,mac,linux}:fever`, writing to `dist_electron_fever/` separately from classic's `dist_electron/`,
 - uploads platform artifacts with 14-day retention on every run; Fever uploads/publishes only `*Fever*` executables/archives, never `latest*.yml`,
-- updates a rolling prerelease tagged `latest` on pushes to `main` with Windows + macOS + Linux assets,
+- publishes a rolling prerelease tagged `latest` with Windows + macOS + Linux assets only on manual dispatch with `release_approved` enabled after public-release audit approval,
 - uploads diagnostics (`dist_electron/`, `dist_electron_fever/`, `test-results/`, `playwright-report/`) on failures.
 
 Fever artifacts are named `Fast.Drop.Fever.<version>.exe` on Windows and `Fast.Drop.Fever.<version>-<arch>.{dmg,zip,AppImage,tar.gz}` elsewhere. Both editions share the rolling `latest` release, but Fever disables update metadata generation (`publish: null`). Classic's package names, builder configuration and `latest*.yml` publish paths are unchanged. The unit test `tests/unit/release-assets.test.ts` (included in `npm run test` / `npm run check`) verifies the cabinet's classic updater regex matches `Fast.Drop.0.1.0.exe` but rejects Fever, while the Fever regex matches its portable executable.

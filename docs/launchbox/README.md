@@ -1,7 +1,7 @@
 # LaunchBox / Big Box media
 
-Media for the Vermilion cabinet's LaunchBox "Arcade" platform, made from the game itself by
-`node scripts/launchbox-media.mjs` (default: the `latest` release the cabinet runs; `--ref .` for this checkout,
+Media for LaunchBox's "Arcade" platform, made from the game itself by
+`node scripts/launchbox-media.mjs` (default: the `latest` release; `--ref .` for this checkout,
 `--art-only` to recompose the logo and posters from the screenshots here). `SOURCE.txt` names the captured commit.
 
 For the placeholder juicy edition, run `node scripts/launchbox-media.mjs --game fever --ref fever`
@@ -10,8 +10,7 @@ Run only one capture at a time. Needs system Google Chrome, node_modules, and ff
 The release predates the Electron-relative build script, so Vite preview serves the selected ref's production build.
 
 The folders mirror LaunchBox's own, and files are named `<Title>-01` so LaunchBox matches them to the game.
-To install or restore, close LaunchBox and Big Box, then copy `Images/` and `Videos/` over
-`C:\Users\arcade\LaunchBox\` (this tree is the backup; the cabinet's collector does not archive media).
+To install, close LaunchBox and Big Box, then copy `Images/` and `Videos/` into your LaunchBox installation directory. Keep machine-specific installation and backup procedures private.
 
 Each title has six PNGs and one 30-second H.264 video snap. The title screenshot is the opening playfield
 (the released game has no title menu). Keyboard Space releases drop balls; Enter restarts finished rounds.

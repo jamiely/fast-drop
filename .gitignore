@@ -8,3 +8,24 @@ playwright-report
 test-results
 *.tsbuildinfo
 .DS_Store
+
+# Private local configuration and audit/development output
+.env
+.env.*
+!.env.example
+!.env.fever
+.agents/
+.playwright-mcp/
+coverage/
+playwright-report/
+test-results/
+dist_electron/
+dist-electron/
+*.log
+.DS_Store
+secrets/
+rclone.conf
+*.pem
+*.key
+*.p12
+*.pfx
