@@ -13,7 +13,7 @@ const scratch = files.filter((file) =>
 if (scratch.length)
   console.error(`Tracked private scratch: ${scratch.join(', ')}`);
 const patterns =
-  '/Users/|/home/[^/[:space:]]+/|[A-Za-z]:\\\\(Users|arcade)\\\\|vermilion|lavender-arcade-backup|jamie[.]ly@gmail[.]com|hermes@|[.]localdomain|tailscale[.]com|JoyToKey[^[:space:]]*[.](cfg|ahk)';
+  '/Users/|/home/[^/[:space:]]+/|[A-Za-z]:\\\\(Users|arcade)\\\\|[[:alnum:]]+-arcade-backup|@gmail[.]com|[.]localdomain|tailscale[.]com|JoyToKey[^[:space:]]*[.](cfg|ahk)';
 let matches = false;
 try {
   const output = git([
