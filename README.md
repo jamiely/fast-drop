@@ -169,7 +169,19 @@ to these sources and that target Electron archive. Local tests are not release c
 
 ## Privacy checks
 
-Run `node scripts/privacy-check.mjs` to check tracked HEAD source for private paths, machine identities, and agent scratch. CI also runs pinned Gitleaks against fetched history. Ignored local files are not audited by the privacy check.
+After `npm ci`, run `node scripts/privacy-check.mjs` to check tracked HEAD source for private paths, machine identities, and agent scratch. CI also runs pinned Gitleaks against fetched history. Ignored local files are not generally audited by the privacy check.
+
+The one explicit exception is the reviewed upstream compiler-path inventory in
+`scripts/rapier-privacy-allowlist.json`: 163 exact paths embedded in official
+`@dimforge/rapier3d-compat` 0.19.3 WASM, pinned by SHA256. This documents accepted
+upstream build provenance, not this project's author or workstation. The checker
+verifies the installed WASM bytes and version, requires the manifest to equal
+its complete path inventory, and permits only standalone manifest entries in
+that single file. Those same strings in application source still fail. Unknown
+paths, changed bytes/versions, wildcards, extra manifest fields and arbitrary
+content remain failures. `npm run test:privacy` tests this boundary and runs in
+both the privacy workflow and quality gate. No WASM bytes are patched; dependency
+updates require renewed review rather than broadening a prefix exception.
 
 ## CI/CD
 

@@ -15,6 +15,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install exact locked dependencies for upstream WASM verification
+        run: npm ci
+      - name: Test scoped upstream privacy allowance
+        run: npm run test:privacy
       - name: Check tracked HEAD privacy
         run: node scripts/privacy-check.mjs
       - name: Gitleaks
