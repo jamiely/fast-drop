@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const repositoryName = process.env.GITHUB_REPOSITORY?.split('/')[1];
 const explicitBasePath = process.env.VITE_BASE_PATH;
@@ -13,6 +14,21 @@ const testTimeoutMs = isGitHubCI ? 20_000 : 10_000;
 
 export default defineConfig({
   base: pagesBase,
+  plugins: [
+    {
+      name: 'third-party-notices',
+      generateBundle() {
+        const directory = new URL('./third-party-notices/', import.meta.url);
+        for (const file of readdirSync(directory).sort()) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `third-party-notices/${file}`,
+            source: readFileSync(new URL(file, directory))
+          });
+        }
+      }
+    }
+  ],
   build: {
     rollupOptions: {
       output: {

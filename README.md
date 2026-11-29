@@ -151,6 +151,22 @@ Playwright runs tests one at a time (`1` worker) locally and in CI; CI adds `1` 
 - Playwright serves classic on port 4173 and Fever on 4174. Existing smoke/portrait tests run only against classic; `fever.spec.ts` runs the Fever production build at 1050×1680. The sequential prebuild also checks classic bundle isolation.
 - Coverage excludes runtime-heavy orchestration/render/audio UI files (`Game.ts`, `SceneRoot.ts`, `scene/lighting.ts`, `ui/debugMenu.ts`, `systems/AudioSystem.ts`, `systems/OrbitSystem.ts`, `ui/hud.ts`, `entities/StatusDisplay.ts`, `entities/ArcadeShell.ts`, `stories/**`) and pure type-only modules from threshold accounting so the 90% gate targets deterministic unit-testable logic.
 
+## Distribution notices
+
+`third-party-notices/` is the single source for both editions' readable notices.
+Vite emits identical copies under `dist/third-party-notices/` or
+`dist-fever/third-party-notices/`; desktop builds also copy them outside ASAR to
+`resources/third-party-notices/` (macOS: `<product>.app/Contents/Resources/third-party-notices/`).
+The afterExtract hook copies both Electron MIT and Chromium notices from the actual
+unpacked target runtime before builder deletes macOS originals. The afterPack hook
+verifies all notices survived inside the final resources; either hook fails on missing files.
+No host runtime license is used. See the notice README for exact upstream provenance.
+
+`npm run test:notices` builds both editions and tests target runtime copying and
+missing-license failures for macOS, Windows and Linux. It is included in `npm run check`.
+Before publishing, extract each target artifact and compare all readable notices
+to these sources and that target Electron archive. Local tests are not release certification.
+
 ## Privacy checks
 
 Run `node scripts/privacy-check.mjs` to check tracked HEAD source for private paths, machine identities, and agent scratch. CI also runs pinned Gitleaks against fetched history. Ignored local files are not audited by the privacy check.

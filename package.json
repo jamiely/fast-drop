@@ -24,7 +24,8 @@
     "test:watch": "vitest",
     "test:e2e": "npm run test:classic-bundle && npm run build:fever && playwright test",
     "test:e2e:ui": "npm run test:classic-bundle && npm run build:fever && playwright test --ui",
-    "check": "npm-run-all -s typecheck lint format:check coverage",
+    "test:notices": "node --test scripts/notices.test.mjs",
+    "check": "npm-run-all -s typecheck lint format:check coverage test:notices",
     "prepare": "husky",
     "electron:start": "npm run build:electron:web && electron electron/main.mjs",
     "electron:start:fever": "npm run build:electron:web:fever && electron electron/main.mjs --fever",
@@ -78,6 +79,14 @@
       "electron/**/*",
       "package.json"
     ],
+    "extraResources": [
+      {
+        "from": "third-party-notices",
+        "to": "third-party-notices"
+      }
+    ],
+    "afterExtract": "scripts/after-extract-notices.mjs",
+    "afterPack": "scripts/after-pack-notices.mjs",
     "extraMetadata": {
       "main": "electron/main.mjs"
     },

@@ -13,6 +13,11 @@
     "electron/**/*",
     "package.json"
   ],
+  "extraResources": [
+    { "from": "third-party-notices", "to": "third-party-notices" }
+  ],
+  "afterExtract": "scripts/after-extract-notices.mjs",
+  "afterPack": "scripts/after-pack-notices.mjs",
   "extraMetadata": {
     "name": "fast-drop-fever",
     "main": "electron/main.mjs"
