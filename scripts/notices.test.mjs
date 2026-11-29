@@ -11,13 +11,30 @@ import {
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import afterPack from './after-pack-notices.mjs';
 import afterExtract from './after-extract-notices.mjs';
 
 const root = new URL('../', import.meta.url);
+const buildRoot = fileURLToPath(root);
 const json = async (file) =>
   JSON.parse(await readFile(new URL(file, root), 'utf8'));
+
+test('Vite root is a native filesystem path, including Windows drive letters', () => {
+  assert.equal(pathToFileURL(buildRoot).href, root.href);
+  // Reproduce the CI drive-letter URL on every host: pathname incorrectly
+  // retains a leading slash, which Vite resolves relative to the Windows cwd.
+  const windowsRoot = new URL('file:///D:/a/fast-drop/fast-drop/');
+  assert.equal(
+    fileURLToPath(windowsRoot, { windows: true }),
+    'D:\\a\\fast-drop\\fast-drop\\'
+  );
+  assert.notEqual(
+    windowsRoot.pathname,
+    fileURLToPath(windowsRoot, { windows: true })
+  );
+});
 
 test('both edition builds emit exact source notices and configure readable desktop resources', async () => {
   const temp = await mkdtemp(path.join(os.tmpdir(), 'fast-drop-notices-'));
@@ -35,7 +52,7 @@ test('both edition builds emit exact source notices and configure readable deskt
       assert.equal(config.afterExtract, 'scripts/after-extract-notices.mjs');
       const outDir = path.join(temp, mode);
       await build({
-        root: root.pathname,
+        root: buildRoot,
         mode,
         logLevel: 'error',
         build: { outDir }
