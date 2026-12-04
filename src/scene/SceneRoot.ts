@@ -185,6 +185,7 @@ export class SceneRoot {
   private statusDisplayZ = 1.7;
   private statusDisplayScale = 1.3;
   private statusDisplayRoundEnded = false;
+  private statusDisplayFrame = 0;
   private statusDisplayEndAnimationElapsed = 0;
   private statusDisplayEndAnimationStartZ = this.statusDisplayZ;
   private readonly shaderEffectsEnabled: boolean;
@@ -578,6 +579,9 @@ export class SceneRoot {
 
     // Fever's finale replaces this animated canvas; don't repaint/upload an invisible display.
     if (EDITION === 'fever' && !this.statusDisplay.group.visible) return;
+    // Fever's own screen covers this one except a sliver of its rim, so repaint and re-upload the 1024×512
+    // canvas every fourth frame instead of every frame.
+    if (EDITION === 'fever' && this.statusDisplayFrame++ % 4 !== 0) return;
     this.statusDisplay.updateData({
       timeRemaining,
       timeTotal,

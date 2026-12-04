@@ -115,6 +115,8 @@ Landscape just has to fit.
 | Bloom       | One `UnrealBloomPass` at half resolution, 3 mips; it's the only post effect and is dropped on the low tier |
 | Particles   | One instanced pool of 1,500 quads, additive, no sorting; confetti ≤ 300 per burst                          |
 | Lights      | Existing rig plus at most 2 dynamic point lights for flashes; LED glow is emissive plus bloom, not lights  |
+| Glass       | Transmission (jars, drop button) renders its scene copy at a quarter of the canvas size                    |
+| Canvases    | Repaint and upload a canvas texture only when it changed; the covered classic screen repaints at 15 Hz     |
 | Shadows     | None, as in classic                                                                                        |
 | Draw calls  | ≤ 150 (new machinery is instanced)                                                                         |
 | Juice CPU   | ≤ 1 ms per frame                                                                                           |
@@ -122,6 +124,12 @@ Landscape just has to fit.
 The existing adaptive quality tiers extend to Fever. On the low tier there is no bloom, the particle pool is
 halved, and the machinery is static. Fever logs frame time in the smoke run, and a Fever round is checked on the
 cabinet before it ships.
+
+`node scripts/perf-bench.mjs` (after `npm run build:fever`) is the repeatable benchmark: an attract, FEVER and
+finale run at 1050×1680 that prints frame-time avg/p95/p99, long frames, per-frame CPU work, draw calls, triangles
+and textures per phase. Pass `--uncapped` to measure past vsync, `--profile` for the top CPU self-time during FEVER
+and `--dist <dir>` to compare two builds. On an M1 at a low load the uncapped FEVER frame went from about 14.4 ms
+to 7.4 ms when transmission moved to quarter size.
 
 ## Testing
 

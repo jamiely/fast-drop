@@ -398,6 +398,8 @@ test('scripted jar hits build combo into FEVER without losing portrait framing',
   expect(result.tag).toBe('×3');
   // Bloom is on in FEVER, within the draw-call budget, and the low tier drops it.
   expect(result.feverStats).toMatchObject({ bloom: true });
+  // Glass transmission renders its scene copy at quarter size: full size was half of every FEVER frame.
+  expect(result.feverStats!.transmissionScale).toBe(0.25);
   expect(result.feverStats!.calls).toBeGreaterThan(0);
   expect(result.feverStats!.calls).toBeLessThanOrEqual(150);
   expect(result.feverStats!.juiceMs).toBeLessThan(1);

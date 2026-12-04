@@ -639,6 +639,10 @@ export const createFeverSink = (
     getStats: () => ({
       bloom: bloom?.enabled ?? false,
       calls: bloom?.calls ?? 0,
+      triangles: bloom?.triangles ?? 0,
+      textures: scene.renderer?.info.memory.textures ?? 0,
+      geometries: scene.renderer?.info.memory.geometries ?? 0,
+      transmissionScale: scene.renderer?.transmissionResolutionScale,
       juiceMs,
       particles: particles.live,
       board: {

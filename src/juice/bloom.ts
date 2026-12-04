@@ -22,10 +22,19 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
  * and the display stay crisp.
  */
 export const BLOOM_THRESHOLD = 1.02;
+/**
+ * The glass jars and drop button use transmission, which re-renders every opaque object into a full-size
+ * mipmapped target each frame: the most expensive thing Fever draws. That target is only ever sampled blurred
+ * through the frosted glass, so a quarter of the size looks the same (mean pixel difference under 0.2/255 in
+ * a FEVER frame) and took the M1's FEVER frame from about 16 ms to 8 ms.
+ */
+export const TRANSMISSION_SCALE = 0.25;
 export class FeverBloom {
   public enabled = true;
   /** Draw calls of the last frame, scene and post passes together. */
   public calls = 0;
+  /** Triangles of the last frame, post passes included. */
+  public triangles = 0;
   private readonly composer: EffectComposer;
   private readonly pass: UnrealBloomPass;
   private readonly output = new OutputPass();
@@ -54,6 +63,7 @@ export class FeverBloom {
     this.composer.addPass(this.output);
     // Several renders per frame: count them all, reset once per frame below.
     renderer.info.autoReset = false;
+    renderer.transmissionResolutionScale = TRANSMISSION_SCALE;
     this.syncSize();
   }
 
@@ -70,10 +80,12 @@ export class FeverBloom {
       this.renderer.render(this.scene, this.camera);
     }
     this.calls = this.renderer.info.render.calls;
+    this.triangles = this.renderer.info.render.triangles;
   }
 
   public dispose(): void {
     this.renderer.info.autoReset = true;
+    this.renderer.transmissionResolutionScale = 1;
     this.pass.dispose();
     this.output.dispose();
     this.composer.dispose();

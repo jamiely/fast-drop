@@ -25,12 +25,15 @@ const createDropLabelTexture = (): DropLabelTexture => {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
 
+  let drawn = -1;
   const draw = (amount: number): void => {
-    if (!context) {
+    const clamped = Math.max(0, Math.min(1, amount));
+    // Called every frame: repaint and re-upload only when the press changed.
+    if (!context || clamped === drawn) {
       return;
     }
+    drawn = clamped;
 
-    const clamped = Math.max(0, Math.min(1, amount));
     const alpha = 0.45 + clamped * 0.45;
     const tint = Math.round(255 * clamped);
 

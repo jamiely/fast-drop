@@ -20,6 +20,12 @@ export interface JuiceStats {
   particles?: number;
   /** Draw calls of the last rendered frame, post passes included. */
   calls: number;
+  /** Triangles of the last rendered frame, and the GPU textures and geometries alive. */
+  triangles?: number;
+  textures?: number;
+  geometries?: number;
+  /** The renderer's transmission target size relative to the canvas. */
+  transmissionScale?: number;
   /** Smoothed CPU time of `update`, in ms. */
   juiceMs: number;
   /** The score the board's reels show and the one they roll toward. */
