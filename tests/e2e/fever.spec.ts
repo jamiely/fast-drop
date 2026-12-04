@@ -292,11 +292,14 @@ test('scripted jar hits build combo into FEVER without losing portrait framing',
 
   const result = await page.evaluate(() => {
     const bridge = window.__FAST_DROP_TEST_BRIDGE__!;
+    // Simulate without drawing, and draw only where the stats need a rendered frame: CI's software renderer
+    // takes most of a second per frame at 1050x1680, and 140 drawn steps ran past the test timeout.
+    const step = (n: number) => bridge.stepFrames(n, false);
     bridge.restartRound!();
     let milestoneSeparated = false;
     for (let i = 0; i < 15; i += 1) {
       bridge.scriptJarHit!(i % 5);
-      bridge.stepFrames(8);
+      step(8);
       if (i === 4) {
         const screen = bridge.getJuiceStats!()!.board!.screen;
         milestoneSeparated =
@@ -323,19 +326,22 @@ test('scripted jar hits build combo into FEVER without losing portrait framing',
     let maxNdc = 0;
     // Sample during peak shake and the FOV punch, not just after effects have decayed.
     for (let i = 0; i < 60; i += 1) {
-      bridge.stepFrames(1);
+      step(1);
       maxNdc = Math.max(maxNdc, bridge.getFraming!().maxNdc);
     }
     // A weight-4 hit punches the FOV; sample every frame of the 100 ms punch.
     bridge.scriptJarHit!(0, true);
-    for (let i = 0; i < 8; i += 1) {
-      bridge.stepFrames(1);
+    for (let i = 0; i < 7; i += 1) {
+      step(1);
       maxNdc = Math.max(maxNdc, bridge.getFraming!().maxNdc);
     }
+    // One drawn frame for the draw-call stats.
+    bridge.stepFrames(1);
+    maxNdc = Math.max(maxNdc, bridge.getFraming!().maxNdc);
     const feverStats = bridge.getJuiceStats!();
     // The bonus hit's "+30" is still flying to the board; the reels wait for it, then roll to the score.
     const flying = bridge.getJuiceStats!()!.board!.score;
-    bridge.stepFrames(60);
+    step(60);
     const board = bridge.getJuiceStats!()!.board;
     bridge.setQualityTier!('low');
     bridge.stepFrames(1);

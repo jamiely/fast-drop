@@ -256,7 +256,7 @@ export class Game {
   private createTestBridge(): TestBridgeContract {
     return {
       dropBall: () => this.dropBall(),
-      stepFrames: (n: number) => {
+      stepFrames: (n: number, render = true) => {
         const dt = 1 / 60;
         const frameCount = normalizeStepFrameCount(n);
 
@@ -265,7 +265,7 @@ export class Game {
         }
 
         this.uiSystem.render(this.state);
-        this.sceneRoot.render();
+        if (render) this.sceneRoot.render();
       },
       restartRound: () => this.startRound(),
       setTimeRemaining: (seconds: number) => this.setTimeRemaining(seconds),

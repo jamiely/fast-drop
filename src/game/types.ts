@@ -48,7 +48,8 @@ export interface AudioSystemContract {
 
 export interface TestBridgeContract {
   dropBall: () => void;
-  stepFrames: (n: number) => void;
+  /** `render: false` simulates without drawing: a software-rendered frame costs most of a second on CI. */
+  stepFrames: (n: number, render?: boolean) => void;
   restartRound?: () => void;
   setTimeRemaining?: (seconds: number) => void;
   setScore?: (score: number) => void;
