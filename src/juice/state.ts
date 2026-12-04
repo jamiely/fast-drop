@@ -50,13 +50,11 @@ export const hit = (state: JuiceState): JuiceState => {
 /** Combo a miss falls back to: HOT (10+) cools to WARM (5) instead of all the way to calm. */
 export const MISS_FLOOR_FROM_HOT = 5;
 
+/** Outside FEVER, a miss from HOT keeps WARM and a matching meter, so combo and meter still reach FEVER together. */
 export const miss = (state: JuiceState): JuiceState => {
-  const combo = state.combo >= 10 ? MISS_FLOOR_FROM_HOT : 0;
-  return derive({
-    ...state,
-    combo,
-    meter: state.feverRemaining > 0 ? 0 : combo / 15
-  });
+  const combo =
+    state.feverRemaining <= 0 && state.combo >= 10 ? MISS_FLOOR_FROM_HOT : 0;
+  return derive({ ...state, combo, meter: combo / 15 });
 };
 
 export const advance = (state: JuiceState, realDt: number): JuiceState => {
