@@ -46,6 +46,7 @@ const stopServer = () => {
   }
 };
 process.on('exit', stopServer);
+process.on('SIGINT', () => process.exit(130));
 await new Promise((resolve, reject) => {
   server.stdout.on('data', (chunk) => {
     if (String(chunk).includes(String(port))) resolve();
@@ -197,31 +198,37 @@ const runOnce = async (page, cdp) => {
   return [attract, fever, finale];
 };
 
-const context = await browser.newContext({
-  viewport: { width, height },
-  deviceScaleFactor: 1
-});
-const page = await context.newPage();
-await page.addInitScript(recorder);
-await page.goto(`http://127.0.0.1:${port}/`);
-await page.waitForFunction(
-  () => !!window.__FAST_DROP_TEST_BRIDGE__?.getJuiceStats
-);
-const gpu = await page.evaluate(() => {
-  const gl = document.createElement('canvas').getContext('webgl2');
-  const info = gl?.getExtension('WEBGL_debug_renderer_info');
-  return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown';
-});
-// Warm up shaders and caches.
-await page.waitForTimeout(2000);
-
 const os = await import('node:os');
 const results = [];
-for (let run = 0; run < runs; run += 1) {
-  const cdp =
-    profile && run === runs - 1 ? await context.newCDPSession(page) : null;
-  if (cdp) await cdp.send('Profiler.enable');
-  results.push({ load: os.loadavg()[0], phases: await runOnce(page, cdp) });
+let gpu = 'unknown';
+try {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: 1
+  });
+  const page = await context.newPage();
+  await page.addInitScript(recorder);
+  await page.goto(`http://127.0.0.1:${port}/`);
+  await page.waitForFunction(
+    () => !!window.__FAST_DROP_TEST_BRIDGE__?.getJuiceStats
+  );
+  gpu = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown';
+  });
+  // Warm up shaders and caches.
+  await page.waitForTimeout(2000);
+
+  for (let run = 0; run < runs; run += 1) {
+    const cdp =
+      profile && run === runs - 1 ? await context.newCDPSession(page) : null;
+    if (cdp) await cdp.send('Profiler.enable');
+    results.push({ load: os.loadavg()[0], phases: await runOnce(page, cdp) });
+  }
+} finally {
+  await browser.close();
+  stopServer();
 }
 
 const fmt = (v) => v.toFixed(2).padStart(6);
@@ -239,6 +246,3 @@ for (const [index, { load, phases }] of results.entries()) {
   }
 }
 if (args.includes('--json')) console.log(JSON.stringify({ gpu, results }));
-
-await browser.close();
-stopServer();
