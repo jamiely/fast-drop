@@ -80,6 +80,13 @@ export const createFeverSink = (
   const jarMaterials = scene.jars.map(
     (jar) => jar.material as MeshPhysicalMaterial
   );
+  // Bonus jars glow gold so the +time target reads at a glance.
+  jarMaterials.forEach((material, i) => {
+    if (!scene.isBonusJar(i)) return;
+    material.color.set('#ffd36a');
+    material.emissive.set('#ffb020');
+    material.emissiveIntensity = 0.45;
+  });
   const baseEmissive = jarMaterials.map(
     (material) => material.emissiveIntensity
   );

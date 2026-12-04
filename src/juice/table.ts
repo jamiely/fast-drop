@@ -45,7 +45,7 @@ export const JUICE_TABLE: Record<JuiceEvent, Channels> = {
     seconds: 0.11,
     light: 0.38,
     particles: 150,
-    text: 'BONUS!',
+    text: '+1 SEC!',
     color: '#ffe78a'
   },
   miss: {

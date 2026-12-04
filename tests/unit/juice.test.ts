@@ -22,7 +22,21 @@ describe('Fever combo / heat / scoring', () => {
     expect(hits(5)).toMatchObject({ combo: 5, multiplier: 2, heat: 'warm' });
     expect(hits(9)).toMatchObject({ combo: 9, multiplier: 2, heat: 'warm' });
     expect(hits(10)).toMatchObject({ combo: 10, multiplier: 3, heat: 'hot' });
-    expect(miss(hits(10))).toEqual(initialJuiceState());
+    expect(miss(hits(4))).toEqual(initialJuiceState());
+    expect(miss(hits(9))).toEqual(initialJuiceState());
+  });
+
+  it('a miss from HOT cools to WARM ×2 with a third of the meter, not back to zero', () => {
+    const cooled = miss(hits(12));
+    expect(cooled).toMatchObject({
+      combo: 5,
+      multiplier: 2,
+      heat: 'warm'
+    });
+    expect(cooled.meter).toBeCloseTo(5 / 15);
+    // Ten more hits from the floor reach FEVER again (5 + 10 on the meter).
+    expect(hits(9, cooled).feverRemaining).toBe(0);
+    expect(hits(10, cooled).heat).toBe('fever');
   });
 
   it('enters at 15, lasts six real seconds, and can retrigger by meter', () => {
@@ -41,7 +55,8 @@ describe('Fever combo / heat / scoring', () => {
     expect(active.feverRemaining).toBe(4); // hits don't extend the six-second window
     expect(active.meter).toBe(0);
     expect(miss(active)).toMatchObject({
-      combo: 0,
+      combo: 5,
+      meter: 0,
       multiplier: 3,
       heat: 'fever'
     });
@@ -66,7 +81,12 @@ describe('Fever combo / heat / scoring', () => {
       heat: 'fever'
     });
     expect(advance(fever, -1)).toEqual(fever);
-    expect(advance(miss(fever), 7)).toEqual(initialJuiceState());
+    expect(advance(miss(fever), 7)).toMatchObject({
+      combo: 5,
+      multiplier: 2,
+      heat: 'calm',
+      feverRemaining: 0
+    });
   });
 
   it('passes the earned multiplier into scoring; default classic remains 10', () => {

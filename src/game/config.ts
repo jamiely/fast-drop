@@ -54,7 +54,7 @@ const DEFAULT_JAR_DIAMETER = 0.66;
 export const gameConfig: RuntimeConfig = {
   ballsTotal: 50,
   timeStartSeconds: 30,
-  bonusTimeSeconds: 3,
+  bonusTimeSeconds: 1,
   jarCount: 5,
   bonusBucketCount: 2,
   dropScore: 10,

@@ -47,8 +47,17 @@ export const hit = (state: JuiceState): JuiceState => {
   });
 };
 
-export const miss = (state: JuiceState): JuiceState =>
-  derive({ ...state, combo: 0, meter: 0 });
+/** Combo a miss falls back to: HOT (10+) cools to WARM (5) instead of all the way to calm. */
+export const MISS_FLOOR_FROM_HOT = 5;
+
+export const miss = (state: JuiceState): JuiceState => {
+  const combo = state.combo >= 10 ? MISS_FLOOR_FROM_HOT : 0;
+  return derive({
+    ...state,
+    combo,
+    meter: state.feverRemaining > 0 ? 0 : combo / 15
+  });
+};
 
 export const advance = (state: JuiceState, realDt: number): JuiceState => {
   const next = derive({

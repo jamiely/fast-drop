@@ -66,6 +66,30 @@ for (const viewport of [
   });
 }
 
+test('gold bonus jars add a second and say so', async ({ page }) => {
+  await page.goto('/');
+  await expect
+    .poll(() =>
+      page.evaluate(() => !!window.__FAST_DROP_TEST_BRIDGE__?.getJuiceState)
+    )
+    .toBe(true);
+  const result = await page.evaluate(() => {
+    const b = window.__FAST_DROP_TEST_BRIDGE__!;
+    b.restartRound!();
+    b.setTimeRemaining!(10);
+    b.scriptJarHit!(3, false);
+    const plain = b.getGameState!().timeRemaining;
+    b.scriptJarHit!(0, true);
+    const bonus = b.getGameState!().timeRemaining;
+    return { plain, bonus };
+  });
+  expect(result.plain).toBe(10);
+  expect(result.bonus).toBe(11);
+  await expect(
+    page.locator('.fever-popup', { hasText: '+1 SEC!' }).first()
+  ).toBeVisible();
+});
+
 test('screen takeovers expire on the low quality tier', async ({ page }) => {
   await page.goto('/');
   await expect

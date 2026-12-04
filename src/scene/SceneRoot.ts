@@ -776,6 +776,10 @@ export class SceneRoot {
   }
 
   /** Fever hangs its light show and machinery off these; classic never calls it. */
+  public isBonusJar(index: number): boolean {
+    return this.bonusJarIndices.has(index);
+  }
+
   public getStage(): {
     ledOverlay: Mesh<TorusGeometry, ShaderMaterial> | null;
     domeReflection: ShaderMaterial | null;

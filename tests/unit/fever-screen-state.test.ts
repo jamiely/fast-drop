@@ -67,6 +67,7 @@ it.each([3, 7])(
         scene: new Group(),
         camera: new PerspectiveCamera(),
         jars: [],
+        isBonusJar: () => false,
         getStage: () => ({
           statusDisplay: display,
           dropButton: new Group(),
@@ -81,17 +82,19 @@ it.each([3, 7])(
     for (let i = 0; i < 15; i++) sink.emit('jar-hit', 1);
     sink.emit('miss', 1);
     for (let i = 0; i < hits; i++) sink.emit('jar-hit', 1);
+    // A miss in FEVER cools the combo to 5, not 0.
+    const combo = 5 + hits;
     sink.update(0.01, 0, 50, 60);
-    expect(screenState).toHaveBeenLastCalledWith(hits, 3, 'fever');
+    expect(screenState).toHaveBeenLastCalledWith(combo, 3, 'fever');
     sink.update(6, 0, 50, 60);
     expect(sink.getState()).toMatchObject({
-      combo: hits,
-      multiplier: hits < 5 ? 1 : 2,
+      combo,
+      multiplier: combo < 10 ? 2 : 3,
       heat: 'calm'
     });
     expect(screenState).toHaveBeenLastCalledWith(
-      hits,
-      hits < 5 ? 1 : 2,
+      combo,
+      combo < 10 ? 2 : 3,
       'calm'
     );
     vi.unstubAllGlobals();

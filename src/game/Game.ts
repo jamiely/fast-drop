@@ -819,7 +819,10 @@ export class Game {
       this.state = applyBallSettledState(
         this.state,
         scoringResult.scoreDelta,
-        scoringResult.bonusTimeDelta
+        // Fever: the gold jars buy time, so aiming for them keeps a good run going.
+        EDITION === 'fever' && settlement.isBonusJar
+          ? this.runtimeConfig.bonusTimeSeconds
+          : scoringResult.bonusTimeDelta
       );
     }
 
