@@ -176,6 +176,8 @@ jobs:
           target_commitish: ${{ github.sha }}
           body: |
             Automated rolling desktop builds from commit `${{ github.sha }}`.
+
+            Built from ${{ github.sha }}
           files: |
             release-assets/windows/*.exe
             release-assets/windows/latest.yml
