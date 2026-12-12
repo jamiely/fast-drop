@@ -70,7 +70,7 @@ Hit-stop and slow-mo never stack beyond 0.25× and are capped at 2 s per round, 
   - **FEVER (×15, or by filling the Fever meter):** 6 s in which everything goes:
     - rainbow strobe and confetti;
     - the jars glow and leave light trails;
-    - every hit is a bonus-sized explosion, worth ×3;
+    - every hit, including the one that starts it, is a bonus-sized explosion worth ×5, a real step up from Hot's ×3;
     - the orbit speeds up 1.25×, the only physics change, kept short and visible;
     - a fever loop plays.
 

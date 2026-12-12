@@ -2,7 +2,7 @@ export type Heat = 'calm' | 'warm' | 'hot' | 'fever';
 
 export interface JuiceState {
   combo: number;
-  multiplier: 1 | 2 | 3;
+  multiplier: 1 | 2 | 3 | 5;
   heat: Heat;
   meter: number;
   feverRemaining: number;
@@ -23,12 +23,15 @@ const tier = (combo: number): Heat =>
 
 const derive = (state: JuiceState): JuiceState => ({
   ...state,
+  // FEVER outpays HOT, so its faster spin is a reward worth chasing rather than the same ×3.
   multiplier:
-    state.feverRemaining > 0 || state.combo >= 10
-      ? 3
-      : state.combo >= 5
-        ? 2
-        : 1,
+    state.feverRemaining > 0
+      ? 5
+      : state.combo >= 10
+        ? 3
+        : state.combo >= 5
+          ? 2
+          : 1,
   heat: state.feverRemaining > 0 ? 'fever' : tier(state.combo),
   orbitScale: state.feverRemaining > 0 ? 1.25 : 1
 });

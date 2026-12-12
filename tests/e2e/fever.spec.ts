@@ -371,11 +371,12 @@ test('scripted jar hits build combo into FEVER without losing portrait framing',
   expect(result.state).toMatchObject({
     combo: 15,
     heat: 'fever',
-    multiplier: 3,
+    multiplier: 5,
     orbitScale: 1.25
   });
   expect(result.state!.feverRemaining).toBeGreaterThan(0);
-  expect(result.game.score).toBe(320);
+  // 4×10 + 5×20 + 5×30, then the FEVER-starting 15th hit pays ×5.
+  expect(result.game.score).toBe(340);
   expect(result.board).toMatchObject({
     shown: result.score,
     score: result.score
@@ -383,8 +384,8 @@ test('scripted jar hits build combo into FEVER without losing portrait framing',
   expect(result.board!.maxNdc).toBeLessThan(1);
   // FEVER cracks the board through.
   expect(result.board!.cracks).toBe(2);
-  expect(result.score).toBe(350);
-  expect(result.flying).toBe(320);
+  expect(result.score).toBe(390);
+  expect(result.flying).toBe(340);
   expect(result.game.hits).toBe(15);
   expect(result.milestoneSeparated).toBe(true);
   expect(result.milestoneText).toBeUndefined();
@@ -400,8 +401,8 @@ test('scripted jar hits build combo into FEVER without losing portrait framing',
   ).toBeLessThanOrEqual(4);
   expect(result.live.filter((text) => text?.endsWith('COMBO!'))).toEqual([]);
   // The popup shows the awarded points, with the multiplier as a separate tag.
-  expect(result.points).toBe('+30');
-  expect(result.tag).toBe('×3');
+  expect(result.points).toBe('+50');
+  expect(result.tag).toBe('×5');
   // Bloom is on in FEVER, within the draw-call budget, and the low tier drops it.
   expect(result.feverStats).toMatchObject({ bloom: true });
   // Glass transmission renders its scene copy at quarter size: full size was half of every FEVER frame.

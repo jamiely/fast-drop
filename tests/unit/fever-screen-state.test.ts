@@ -82,7 +82,7 @@ it.each([3, 7])(
     sink.emit('miss', 1);
     for (let i = 0; i < hits; i++) sink.emit('jar-hit', 1);
     sink.update(0.01, 0, 50, 60);
-    expect(screenState).toHaveBeenLastCalledWith(hits, 3, 'fever');
+    expect(screenState).toHaveBeenLastCalledWith(hits, 5, 'fever');
     sink.update(6, 0, 50, 60);
     expect(sink.getState()).toMatchObject({
       combo: hits,

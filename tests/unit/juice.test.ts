@@ -47,7 +47,7 @@ describe('Fever combo / heat / scoring', () => {
       combo: 15,
       heat: 'fever',
       feverRemaining: 6,
-      multiplier: 3,
+      multiplier: 5,
       meter: 0,
       orbitScale: 1.25
     });
@@ -57,7 +57,7 @@ describe('Fever combo / heat / scoring', () => {
     expect(miss(active)).toMatchObject({
       combo: 0,
       meter: 0,
-      multiplier: 3,
+      multiplier: 5,
       heat: 'fever'
     });
     const cooled = advance(active, 4);
@@ -99,8 +99,27 @@ describe('Fever combo / heat / scoring', () => {
       20
     );
     expect(scoring.onBallSettled(event, hits(15).multiplier)).toEqual({
-      scoreDelta: 30,
+      scoreDelta: 50,
       bonusTimeDelta: 0
+    });
+  });
+
+  it('FEVER pays ×5, a real step up from HOT ×3, for its whole window only', () => {
+    const hot = hits(14);
+    expect(hot.multiplier).toBe(3);
+    const fever = hit(hot);
+    // The faster FEVER spin is worth the risk: every hit in it, including the one that starts it, pays ×5.
+    expect(fever.multiplier).toBe(5);
+    expect(hits(3, advance(fever, 1)).multiplier).toBe(5);
+    expect(miss(advance(fever, 5.9)).multiplier).toBe(5);
+    // When it expires, a run still at 10+ drops back to HOT ×3.
+    expect(advance(hits(3, fever), 6)).toMatchObject({
+      heat: 'calm',
+      multiplier: 3
+    });
+    expect(hit(advance(hits(3, fever), 6))).toMatchObject({
+      heat: 'hot',
+      multiplier: 3
     });
   });
 });
