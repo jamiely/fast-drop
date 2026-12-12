@@ -66,6 +66,11 @@ jobs:
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
 
+      - name: Build Fever into dist/fever
+        run: npx vite build --mode fever --outDir dist/fever
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/fever/
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

@@ -186,7 +186,7 @@ updates require renewed review rather than broadening a prefix exception.
 ## CI/CD
 
 - Quality workflow: `.github/workflows/quality.yml`
-- GitHub Pages deployment: `.github/workflows/deploy-pages.yml`
+- GitHub Pages deployment: `.github/workflows/deploy-pages.yml` — classic at https://jamiely.github.io/fast-drop/, Fast Drop Fever at https://jamiely.github.io/fast-drop/fever/ (a second `--mode fever` build into `dist/fever/`)
 - Electron desktop build + release packaging: `.github/workflows/release-electron.yml` (runs on pull requests, pushes to `main`, or manual dispatch)
 
 Electron desktop workflow behavior:
